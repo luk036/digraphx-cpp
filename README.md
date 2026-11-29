@@ -28,6 +28,23 @@ This is a networkx inspired modern cpp project.
 
 ## Usage
 
+### Build with xmake
+
+An equivalent `xmake.lua` is provided for the [xmake](https://xmake.io) build
+system. Its options mirror the CMake switches.
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build library + tests + standalone
+xmake test -v                         # run the doctest suite
+xmake f -m release -y --benchmarks=y  # also build every bench/BM_*.cpp
+xmake install -o staging              # install library + CMake package files
+```
+
+Useful options: `--tests=n`, `--benchmarks=y`, `--standalone=n`.
+The xmake build also reads the sibling `py2cpp` and `mywheel-cpp` checkouts
+via `../`.
+
 ### Adjust the template to your needs
 
 - Use this repo [as a template](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/creating-a-repository-from-a-template).
