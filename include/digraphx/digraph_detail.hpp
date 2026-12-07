@@ -321,9 +321,8 @@ namespace digraph_detail {
          * The predicate is orientation-specific, so it is selected here from
          * the same `IsPred` flag that selects the relaxation direction.
          */
-        template <typename GetWeight>
-        auto is_negative(const Node& handle, const Mapping& dist, GetWeight& get_weight) const
-            -> bool {
+        template <typename GetWeight> auto is_negative(const Node& handle, const Mapping& dist,
+                                                       GetWeight& get_weight) const -> bool {
             if constexpr (IsPred) {
                 return is_negative_pred(handle, dist, get_weight, _point_to);
             } else {

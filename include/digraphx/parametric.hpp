@@ -130,9 +130,8 @@ template <typename DiGraph, typename ParametricAPI> class MaxParametricSolver {
     auto run(Ratio& r_opt, Mapping& dist, Domain domain) {
         (void)domain;  // Mark as used to avoid compiler warning
 
-        auto round
-            = digraph_detail::HowardRound<DiGraph, ParametricAPI, Domain>{this->_digraph,
-                                                                          this->_omega};
+        auto round = digraph_detail::HowardRound<DiGraph, ParametricAPI, Domain>{this->_digraph,
+                                                                                 this->_omega};
         auto critical = digraph_detail::parametric_search<Cycle>(
             dist, r_opt, digraph_detail::KeepSmaller{}, round,
             [this](const Cycle& cycle) { return this->_omega.zero_cancel(cycle); });

@@ -224,14 +224,13 @@ template <typename DiGraph, typename Ratio, typename Domain> class MinParametric
      */
     template <typename Mapping> auto run(Mapping& dist, Ratio ratio, const UpdateOk& update_ok,
                                          bool pick_one_only = false) -> std::pair<Ratio, Cycle> {
-        auto round = digraph_detail::AlternatingRound<DiGraph, MinParametricAPI<Node, Edge, Ratio>,
-                                                      Domain, UpdateOk>{
-            this->_digraph, this->_omega, update_ok};
+        auto round
+            = digraph_detail::AlternatingRound<DiGraph, MinParametricAPI<Node, Edge, Ratio>, Domain,
+                                               UpdateOk>{this->_digraph, this->_omega, update_ok};
 
         return digraph_detail::parametric_search<Cycle>(
             dist, ratio, digraph_detail::KeepLarger{}, round,
-            [this](const Cycle& cycle) { return this->_omega.zero_cancel(cycle); },
-            pick_one_only);
+            [this](const Cycle& cycle) { return this->_omega.zero_cancel(cycle); }, pick_one_only);
     }
 
     /**

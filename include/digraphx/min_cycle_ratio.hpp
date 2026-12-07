@@ -77,12 +77,11 @@
  * @tparam DiGraph Type of the directed graph representation
  * @tparam Ratio Type representing the ratio/cost values
  */
-template <typename DiGraph, typename Ratio>
-class CycleRatioAPI
+template <typename DiGraph, typename Ratio> class CycleRatioAPI
     : public digraph_detail::CostTimeAPI<typename digraph_detail::graph_traits<DiGraph>::Edge,
                                          Ratio, digraph_detail::map_cost_time> {
-    using Base = digraph_detail::CostTimeAPI<
-        typename digraph_detail::graph_traits<DiGraph>::Edge, Ratio, digraph_detail::map_cost_time>;
+    using Base = digraph_detail::CostTimeAPI<typename digraph_detail::graph_traits<DiGraph>::Edge,
+                                             Ratio, digraph_detail::map_cost_time>;
 
   public:
     /**
@@ -97,7 +96,6 @@ class CycleRatioAPI
      * modified
      */
     explicit CycleRatioAPI(const DiGraph&) : Base(digraph_detail::map_cost_time{}) {}
-
 };
 
 /**

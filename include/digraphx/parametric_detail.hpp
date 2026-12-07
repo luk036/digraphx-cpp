@@ -116,8 +116,8 @@ namespace digraph_detail {
         }
 
       private:
-        template <typename Cycles, typename Visit>
-        auto consume(Cycles&& cycles, Visit& visit) -> void {
+        template <typename Cycles, typename Visit> auto consume(Cycles&& cycles, Visit& visit)
+            -> void {
             for (auto&& cycle : cycles) {
                 if (!visit(std::move(cycle))) break;
             }
