@@ -1,5 +1,14 @@
 set_version("1.1.10")
 set_languages("c++20")
+
+-- Termux/Android: xmake may resolve system fmt/spdlog/abseil whose include
+-- dir is $PREFIX/include. Added as `-isystem`, that dir shadows libc++'s
+-- C wrappers (<string.h>, <math.h>, ...). Treat external package headers as
+-- normal `-I` so the compiler keeps its own libc++ search order.
+if os.getenv("PREFIX") then
+    set_policy("package.include_external_headers", false)
+end
+
 set_policy("build.optimization.lto", true)
 
 -- MSVC has no gcov runtime, so only add the coverage mode where it can work.
@@ -47,16 +56,20 @@ if is_plat("linux") then
     local prefix = os.getenv("PREFIX")
     if prefix then
         add_cxflags("-Wno-unused-command-line-argument", {force = true})
-        add_sysincludedirs(prefix .. "/include/c++/v1", prefix .. "/include", {public = true})
+        add_sysincludedirs(prefix .. "/include/c++/v1", {public = true})
     end
 elseif is_plat("windows") then
     add_cxflags("/EHsc /utf-8 /W4 /WX /wd4702", {force = true})
 end
 
+-- Link abseil by absolute path. A system abseil (e.g. Termux's `abseil-cpp`
+-- .so in $PREFIX/lib) can otherwise be picked up before the version xmake
+-- installed, mixing library and header versions at link time.
 target("DiGraphX")
     set_kind("static")
     add_files("source/*.cpp")
-    add_packages("fmt", "spdlog", "abseil")
+    add_packages("fmt", "spdlog")
+    add_packages("abseil", {linkpath = true})
     add_headerfiles("include/(digraphx/**.hpp)")
     add_includedirs("include", {public = true})
     add_rules("utils.install.cmake_importfiles")
@@ -65,7 +78,8 @@ if has_config("tests") then
     target("test_digraphx")
         add_deps("DiGraphX")
         add_files("test/source/*.cpp")
-        add_packages("doctest", "fmt", "spdlog", "abseil")
+        add_packages("doctest", "fmt", "spdlog")
+        add_packages("abseil", {linkpath = true})
         add_tests("default")
 
         -- rapidcheck is optionally provided by a CMake build
@@ -92,7 +106,8 @@ if has_config("standalone") then
     target("standalone")
         add_deps("DiGraphX")
         add_files("standalone/source/*.cpp")
-        add_packages("fmt", "spdlog", "cxxopts", "abseil")
+        add_packages("fmt", "spdlog", "cxxopts")
+        add_packages("abseil", {linkpath = true})
 end
 
 -- one target per bench/BM_*.cpp, matching the CMake glob
@@ -103,6 +118,7 @@ if has_config("benchmarks") then
             set_kind("binary")
             add_deps("DiGraphX")
             add_files(bench_file)
-            add_packages("fmt", "abseil", "nanobench")
+            add_packages("fmt", "nanobench")
+            add_packages("abseil", {linkpath = true})
     end
 end
