@@ -18,7 +18,10 @@ else
     add_rules("mode.debug", "mode.release", "mode.coverage")
 end
 
-add_requires("doctest", "fmt", "nanobench", "spdlog", "cxxopts", "abseil")
+-- Pin abseil to the version the CMake build uses. 20260526.0 includes
+-- <bmi2intrin.h> directly when __BMI2__ is defined, which GCC 16 rejects
+-- ("include <x86gprintrin.h> instead") on Ubuntu 26.04 x86-64-v3 runners.
+add_requires("doctest", "fmt", "nanobench", "spdlog", "cxxopts", "abseil 20260107.1")
 
 option("tests")
     set_default(true)
